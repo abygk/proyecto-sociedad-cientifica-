@@ -1,0 +1,12 @@
+textual==0.58.0
+rich==13.7.1
+
+# Base de datos MySQL
+mysql-connector-python==9.0.0
+
+# Útiles adicionales
+windows-curses==2.4.1      # Para soporte TUI en Windows Terminal
+python-dotenv==1.0.1       # Si quieres manejar credenciales por .env
+
+
+SQLAlchemy==2.0.34

@@ -1,0 +1,38 @@
+HeaderBar {
+    background: #6a00ff;
+    color: white;
+    height: 3;
+    padding: 1 2;
+    
+}
+
+/* Sidebar */
+Sidebar {
+    background: #1a1a1a;
+    color: white;
+    width: 32;
+    padding: 1 1;
+    border-right: solid #333;
+}
+
+/* Botones */
+Button.sidebar-item {
+    background: #292929;
+    color: white;
+    border: solid #444;
+    margin: 1 0;
+    padding: 1;
+}
+
+Button.sidebar-item:hover {
+    background: #6a00ff;
+    color: white;
+    border: solid #8a2eff;
+}
+
+/* Main content */
+MainContent {
+    background: #e6e6e6;
+    color: black;
+    padding: 2;
+}
