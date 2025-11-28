@@ -1,38 +1,38 @@
-HeaderBar {
-    background: #6a00ff;
+/* Header */
+#header {
+    background: #4b0082;
     color: white;
     height: 3;
     padding: 1 2;
-    
 }
 
-/* Sidebar */
-Sidebar {
-    background: #1a1a1a;
-    color: white;
+/* Sidebar container */
+#sidebar {
+    background: #1a1a24;
     width: 32;
-    padding: 1 1;
-    border-right: solid #333;
+    padding: 1;
+    border-right: solid #38005f;
 }
 
-/* Botones */
-Button.sidebar-item {
-    background: #292929;
-    color: white;
-    border: solid #444;
+/* Botones del sidebar */
+.sidebar-item {
+    background: #2b2b38;
+    color: #ffffff;
+    border: solid #4d0080;
     margin: 1 0;
     padding: 1;
+    text-align: left;
 }
 
-Button.sidebar-item:hover {
-    background: #6a00ff;
+.sidebar-item:hover {
+    background: #7a00c8;
+    border: solid #b300ff;
     color: white;
-    border: solid #8a2eff;
 }
 
-/* Main content */
-MainContent {
-    background: #e6e6e6;
-    color: black;
+/* Main */
+#main {
+    background: #111118;
+    color: white;
     padding: 2;
 }
