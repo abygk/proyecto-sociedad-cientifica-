@@ -9,31 +9,55 @@ dao = DAO()
 
 class EventosScreen(Screen):
 
+    BINDINGS = [("escape", "go_back", "Volver")]
+
+    def action_go_back(self):
+        self.app.pop_screen()
+
     def compose(self):
         yield Vertical(
             Static("📅 Gestión de Eventos", id="title"),
-            Button("📋 Listar", id="listar"),
-            Button("➕ Registrar", id="registrar"),
-            Button("🗑️ Eliminar", id="eliminar"),
+
+            Vertical(
+                Button("📋 Listar", id="listar", classes="menu-btn"),
+                Button("➕ Registrar", id="registrar", classes="menu-btn"),
+                Button("🗑️ Eliminar", id="eliminar", classes="menu-btn"),
+                id="menu",
+            ),
+
             Container(id="content"),
         )
 
+    # ==========================================================================
+    # EVENTOS DE BOTONES
+    # ==========================================================================
     async def on_button_pressed(self, event):
 
-        if event.button.id == "listar":
+        btn = event.button.id
+
+        if btn == "listar":
             await self.listar()
 
-        elif event.button.id == "registrar":
+        elif btn == "registrar":
             await self.form_registrar()
 
-        elif event.button.id == "eliminar":
+        elif btn == "eliminar":
             await self.form_eliminar()
 
+        elif btn == "guardar_evento":
+            await self.guardar_evento()
+
+        elif btn == "do_eliminar":
+            await self.eliminar_evento()
+
+    # ==========================================================================
+    # LISTAR EVENTOS
+    # ==========================================================================
     async def listar(self):
         cont = self.query_one("#content", Container)
         cont.remove_children()
 
-        tabla = DataTable()
+        tabla = DataTable(zebra_stripes=True)
         tabla.add_columns("ID", "Nombre", "Descripción", "Fecha", "Lugar")
 
         rows = await asyncio.to_thread(dao.listarEventos)
@@ -43,9 +67,14 @@ class EventosScreen(Screen):
 
         cont.mount(tabla)
 
+    # ==========================================================================
+    # FORMULARIO REGISTRO
+    # ==========================================================================
     async def form_registrar(self):
         cont = self.query_one("#content", Container)
         cont.remove_children()
+
+        cont.mount(Static("➕ Registrar Evento", classes="form-title"))
 
         campos = [
             ("Nombre", "nombre"),
@@ -54,17 +83,56 @@ class EventosScreen(Screen):
             ("Lugar", "lugar"),
         ]
 
-        cont.mount(Static("Registrar Evento"))
-
         for label, idd in campos:
-            cont.mount(Input(placeholder=label, id=idd))
+            cont.mount(Input(placeholder=label, id=idd, classes="input"))
 
-        cont.mount(Button("Guardar", id="guardar_evento"))
+        cont.mount(Button("Guardar", id="guardar_evento", classes="confirm-btn"))
 
+    async def guardar_evento(self):
+        # Obtener valores
+        nombre = self.query_one("#nombre", Input).value
+        desc = self.query_one("#descripcion", Input).value
+        fecha = self.query_one("#fecha", Input).value
+        lugar = self.query_one("#lugar", Input).value
+
+        # Validaciones mínimas
+        if not nombre.strip():
+            self.app.bell()
+            return
+        if len(fecha) < 8:
+            self.app.bell()
+            return
+
+        # Guardar evento por DAO
+        await asyncio.to_thread(
+            dao.registrarEvento,
+            nombre,
+            desc,
+            fecha,
+            lugar,
+        )
+
+        # Refrescar lista
+        await self.listar()
+
+    # ==========================================================================
+    # FORMULARIO ELIMINAR
+    # ==========================================================================
     async def form_eliminar(self):
         cont = self.query_one("#content", Container)
         cont.remove_children()
 
-        cont.mount(Static("Eliminar Evento"))
-        cont.mount(Input(placeholder="ID", id="id_eliminar"))
-        cont.mount(Button("Eliminar", id="do_eliminar"))
+        cont.mount(Static("🗑️ Eliminar Evento", classes="form-title"))
+        cont.mount(Input(placeholder="ID del evento", id="id_eliminar"))
+        cont.mount(Button("Eliminar", id="do_eliminar", classes="delete-btn"))
+
+    async def eliminar_evento(self):
+        id = self.query_one("#id_eliminar", Input).value
+
+        if not id.isdigit():
+            self.app.bell()
+            return
+
+        await asyncio.to_thread(dao.eliminarEvento, id)
+
+        await self.listar()

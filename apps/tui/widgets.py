@@ -1,5 +1,5 @@
 from textual.widgets import Static, Button
-from textual.containers import Vertical, ScrollableContainer
+from textual.containers import ScrollableContainer, Vertical
 
 
 class HeaderBar(Static):
@@ -9,9 +9,6 @@ class HeaderBar(Static):
 
 class Sidebar(ScrollableContainer):
 
-    def __init__(self):
-        super().__init__(id="sidebar")
-
     def compose(self):
         with Vertical():
             yield Button("🏠 Inicio", id="btn_home", classes="sidebar-item")
@@ -20,13 +17,23 @@ class Sidebar(ScrollableContainer):
             yield Button("📁 Proyectos", id="btn_proyectos", classes="sidebar-item")
             yield Button("👤 Usuarios", id="btn_usuarios", classes="sidebar-item")
             yield Button("🏷 Categorías", id="btn_categorias", classes="sidebar-item")
+            yield Button("⬅ Volver", id="btn_back", classes="sidebar-item")
+
+    def on_mount(self) -> None:
+       
+        self.styles.width = 30
+
+
+        try:
+            first = self.query_one("#btn_home", Button)
+            first.focus()
+        except Exception:
+            pass
 
 
 class MainContent(Static):
-    def __init__(self):
-        super().__init__(
-            """Bienvenido al sistema de gestión de la Sociedad Científica CLUB ORURO MECATRONICA
-
+    def __init__(self, *args, **kwargs):
+        art_bienvenida = r"""
 
                                 ██████╗░██╗███████╗███╗░░██╗██╗░░░██╗███████╗███╗░░██╗██╗██████╗░░█████╗░░██████╗
                                 ██╔══██╗██║██╔════╝████╗░██║██║░░░██║██╔════╝████╗░██║██║██╔══██╗██╔══██╗██╔════╝
@@ -34,7 +41,7 @@ class MainContent(Static):
                                 ██╔══██╗██║██╔══╝░░██║╚████║░╚████╔╝░██╔══╝░░██║╚████║██║██║░░██║██║░░██║░╚═══██╗
                                 ██████╦╝██║███████╗██║░╚███║░░╚██╔╝░░███████╗██║░╚███║██║██████╔╝╚█████╔╝██████╔╝
                                 ╚═════╝░╚═╝╚══════╝╚═╝░░╚══╝░░░╚═╝░░░╚══════╝╚═╝░░╚══╝╚═╝╚═════╝░░╚════╝░╚═════╝░
-
+                                                 al sistema TUI de la Sociedad Científica COM 🚀
                                             ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣀⣤⠔⠒⠖⣲⠖⠒⠒⠒⠒⠲⠤⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
                                             ⠀⠀⠀⠀⠀⠀⠀⠀⣀⡴⠞⠁⠀⠀⠀⢠⠞⠁⠀⠀⠀⠀⠀⠀⠀⠈⠹⣦⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣀⣀⢀⣀⣀⠀⠀⠀
                                             ⠀⠀⠀⠀⠀⠀⣠⡔⠛⠓⠶⠤⢄⣀⣰⠋⠿⠇⣀⣀⣀⣀⣀⣀⡀⠀⠀⠀⠳⡄⠀⠀⠀⠀⠀⠀⠀⠀⣿⠈⢹⣿⠏⢩⣷⣀⠀
@@ -60,8 +67,12 @@ class MainContent(Static):
                                             ⠀⠀⠀⠀⠀⠀⢙⣷⣼⠇⢀⡿⠊⠁⠉⢹⣧⢠⡮⠉⠛⠒⠒⠛⠉⢽⢼⣯⠀⠀⠈⠛⢦⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
                                             ⠀⠀⠀⠀⠀⠀⠘⢿⣭⣻⣞⠀⠀⠀⠀⠸⣿⣆⠐⣀⠀⠀⠀⠀⠀⢀⣾⡟⠀⠀⠀⠀⢸⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
                                             ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⣿⡀⠀⠀⠀⠀⠙⣿⣦⣛⣀⣀⣀⣼⣿⣾⠛⠄⠀⠀⠀⢠⣾⠆⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-                                            ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⢿⣦⣀⣀⣠⣴⣿⡹⣿⢏⣹⣿⣿⣿⡎⢿⣦⣤⣤⣶⠿⠃⠀⠀⠀⠀
-            
-""",
-            id="main",
-        )
+                                            ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⢿⣦⣀⣀⣠⣴⣿⡹⣿⢏⣹⣿⣿⣿⡎⢿⣦⣤⣤⣶⠿⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀
+
+"""
+        super().__init__(art_bienvenida, *args, **kwargs)
+
+
+
+    
+

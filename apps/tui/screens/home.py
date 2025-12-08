@@ -1,43 +1,34 @@
-from textual.app import Screen
+from textual.screen import Screen
 from textual.widgets import Static
-from textual.containers import ScrollableContainer
 
 
-ASCII_ART = r"""
+ROBOT = r"""
+Quiénes Somos
 
+Somos un grupo de investigación perteneciente a la Sociedad Científica de la Carrera de Mecánica Electromecánica y 
+Mecatrónica de la Facultad Nacional de Ingeniería Oruro.
+Nuestra organización es sin fines de lucro, impulsada por estudiantes y entusiastas apasionados por la tecnología, 
+la ingeniería y la innovación.
 
+Nos dedicamos a desarrollar proyectos, organizar cursos, promover eventos académicos, y realizar investigaciones 
+científicas y tecnológicas relacionadas con las áreas de mecánica, electromecánica y mecatrónica.
+Creemos firmemente en la colaboración, el aprendizaje continuo y la creación de espacios donde la curiosidad y el 
+conocimiento se conviertan en soluciones reales.
 
-
-
-
-                                ░█████╗░██╗░░░░░██╗░░░██╗██████╗░  ░█████╗░██████╗░██╗░░░██╗██████╗░░█████╗░
-                                ██╔══██╗██║░░░░░██║░░░██║██╔══██╗  ██╔══██╗██╔══██╗██║░░░██║██╔══██╗██╔══██╗
-                                ██║░░╚═╝██║░░░░░██║░░░██║██████╦╝  ██║░░██║██████╔╝██║░░░██║██████╔╝██║░░██║
-                                ██║░░██╗██║░░░░░██║░░░██║██╔══██╗  ██║░░██║██╔══██╗██║░░░██║██╔══██╗██║░░██║
-                                ╚█████╔╝███████╗╚██████╔╝██████╦╝  ╚█████╔╝██║░░██║╚██████╔╝██║░░██║╚█████╔╝
-                                ░╚════╝░╚══════╝░╚═════╝░╚═════╝░  ░╚════╝░╚═╝░░╚═╝░╚═════╝░╚═╝░░╚═╝░╚════╝░
-
-                                ███╗░░░███╗███████╗░█████╗░░█████╗░████████╗██████╗░░█████╗░███╗░░██╗██╗░█████╗░░█████╗░
-                                ████╗░████║██╔════╝██╔══██╗██╔══██╗╚══██╔══╝██╔══██╗██╔══██╗████╗░██║██║██╔══██╗██╔══██╗
-                                ██╔████╔██║█████╗░░██║░░╚═╝███████║░░░██║░░░██████╔╝██║░░██║██╔██╗██║██║██║░░╚═╝███████║
-                                ██║╚██╔╝██║██╔══╝░░██║░░██╗██╔══██║░░░██║░░░██╔══██╗██║░░██║██║╚████║██║██║░░██╗██╔══██║
-                                ██║░╚═╝░██║███████╗╚█████╔╝██║░░██║░░░██║░░░██║░░██║╚█████╔╝██║░╚███║██║╚█████╔╝██║░░██║
-                                ╚═╝░░░░░╚═╝╚══════╝░╚════╝░╚═╝░░╚═╝░░░╚═╝░░░╚═╝░░╚═╝░╚════╝░╚═╝░░╚══╝╚═╝░╚════╝░╚═╝░░╚═╝
-"""
-
-INFO_TEXT = """
-Somos un grupo de investigación de la Sociedad Científica de la Carrera de Mecánica Electromecánica y Mecatrónica de la Facultad Nacional de Ingeniería – Oruro.
-Trabajamos sin fines de lucro y nos dedicamos a desarrollar proyectos, realizar investigaciones, y organizar cursos y eventos relacionados con nuestra área.
-Somos un espacio abierto a quienes compartan el interés por la ingeniería y la mecatrónica, promoviendo el aprendizaje, la innovación y el trabajo colaborativo.
+Somos un grupo abierto a todas las personas que compartan nuestro interés por la ingeniería y la mecatrónica, sin 
+importar su nivel de experiencia; lo importante es la motivación por aprender, aportar y crecer juntos.
 """
 
 
 class HomeScreen(Screen):
 
-    def compose(self):
-        contenido = f"{ASCII_ART}\n\n{INFO_TEXT}"
+    BINDINGS = [("escape", "go_back", "Volver")]
 
-        yield ScrollableContainer(
-            Static(contenido, id="home_text"),
-            id="home_scroll"
-        )
+    def compose(self):
+        yield Static("🤖 BIENVENIDO AL SISTEMA", classes="title")
+        yield Static("\n\n\n█▀▀ █░░ █░█ █▄▄   █▀█ █▀█ █░█ █▀█ █▀█   █▀▄▀█ █▀▀ █▀▀ ▄▀█ ▀█▀ █▀█ █▀█ █▄░█ █ █▀▀ ▄▀█\n█▄▄ █▄▄ █▄█ █▄█   █▄█ █▀▄ █▄█ █▀▄ █▄█   █░▀░█ ██▄ █▄▄ █▀█ ░█░ █▀▄ █▄█ █░▀█ █ █▄▄ █▀█")
+        yield Static(ROBOT, id="robot")
+        
+
+    def action_go_back(self):
+        self.app.pop_screen()

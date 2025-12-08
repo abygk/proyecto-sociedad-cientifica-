@@ -1,7 +1,8 @@
 from textual.app import App, ComposeResult
 from textual.containers import Horizontal
 from textual.screen import Screen
-from textual.widgets import Static, Button
+from textual.widgets import Button
+from textual import events
 
 from apps.tui.widgets import HeaderBar, Sidebar, MainContent
 
@@ -15,16 +16,18 @@ from apps.tui.screens.categorias import CategoriasScreen
 
 class MainScreen(Screen):
 
+    BINDINGS = [
+        ("escape", "go_back", "Volver"),
+    ]
+
     def compose(self) -> ComposeResult:
         yield HeaderBar()
         with Horizontal():
-            yield Sidebar()
-            yield MainContent()
+            yield Sidebar(id="sidebar")
+            yield MainContent(id="main")
 
     def on_button_pressed(self, event: Button.Pressed):
-        btn = event.button.id
-
-        routes = {
+        destino = {
             "btn_home": "home",
             "btn_cursos": "cursos",
             "btn_eventos": "eventos",
@@ -33,36 +36,38 @@ class MainScreen(Screen):
             "btn_categorias": "categorias",
         }
 
-        if btn in routes:
-            self.app.push_screen(routes[btn])
+        btn = event.button.id
+
+        if btn in destino:
+            self.app.push_screen(destino[btn])
+        elif btn == "btn_back":
+            self.app.pop_screen()
+
+    def action_go_back(self):
+        if len(self.app.screen_stack) > 1:
+            self.app.pop_screen()
+        else:
+            self.app.exit("Gracias por usar el sistema 👋")
 
 
 class MyApp(App):
-    CSS_PATH = "styles.css"
-    TITLE = "Sociedad Científica COM - TUI"
 
-    # ⭐ Aquí asignamos teclas
-    BINDINGS = [
-        ("escape", "back", "Volver"),
-    ]
+    CSS_PATH = "styles.css"
+    TITLE = "Sociedad Científica COM — TUI"
 
     SCREENS = {
-        "home": HomeScreen(),
-        "cursos": CursosScreen(),
-        "eventos": EventosScreen(),
-        "proyectos": ProyectosScreen(),
-        "usuarios": UsuariosScreen(),
-        "categorias": CategoriasScreen(),
+        "home": HomeScreen,
+        "cursos": CursosScreen,
+        "eventos": EventosScreen,
+        "proyectos": ProyectosScreen,
+        "usuarios": UsuariosScreen,
+        "categorias": CategoriasScreen,
     }
 
-    # ⭐ Acción del ESC
-    def action_back(self):
-        self.pop_screen()
-
     def on_mount(self):
+
         self.push_screen(MainScreen())
 
 
 if __name__ == "__main__":
-    app = MyApp()
-    app.run()
+    MyApp().run()
